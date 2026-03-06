@@ -27,7 +27,7 @@ mythic_action = {
     },
 }
 
-local isDoingAction = false
+local doingAction = false
 local disableMouse = false
 local wasCancelled = false
 local isAnim = false
@@ -38,8 +38,8 @@ function Progress(action, finish)
     mythic_action = action
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
-        if not isDoingAction then
-            isDoingAction = true
+        if not doingAction then
+            doingAction = true
             wasCancelled = false
             isAnim = false
             isProp = false
@@ -51,7 +51,7 @@ function Progress(action, finish)
             })
 
             Citizen.CreateThread(function ()
-                while isDoingAction do
+                while doingAction do
                     Citizen.Wait(0)
                     if IsControlJustPressed(0, 73) and mythic_action.canCancel then
                         TriggerEvent("mythic_progbar:client:cancel")
@@ -73,8 +73,8 @@ function ProgressWithStartEvent(action, start, finish)
     mythic_action = action
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
-        if not isDoingAction then
-            isDoingAction = true
+        if not doingAction then
+            doingAction = true
             wasCancelled = false
             isAnim = false
             isProp = false
@@ -89,7 +89,7 @@ function ProgressWithStartEvent(action, start, finish)
                 if start ~= nil then
                     start()
                 end
-                while isDoingAction do
+                while doingAction do
                     Citizen.Wait(1)
                     if IsControlJustPressed(0, 73) and mythic_action.canCancel then
                         TriggerEvent("mythic_progbar:client:cancel")
@@ -111,8 +111,8 @@ function ProgressWithTickEvent(action, tick, finish)
     mythic_action = action
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
-        if not isDoingAction then
-            isDoingAction = true
+        if not doingAction then
+            doingAction = true
             wasCancelled = false
             isAnim = false
             isProp = false
@@ -124,7 +124,7 @@ function ProgressWithTickEvent(action, tick, finish)
             })
 
             Citizen.CreateThread(function ()
-                while isDoingAction do
+                while doingAction do
                     Citizen.Wait(1)
                     if tick ~= nil then
                         tick()
@@ -149,8 +149,8 @@ function ProgressWithStartAndTick(action, start, tick, finish)
     mythic_action = action
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
-        if not isDoingAction then
-            isDoingAction = true
+        if not doingAction then
+            doingAction = true
             wasCancelled = false
             isAnim = false
             isProp = false
@@ -165,7 +165,7 @@ function ProgressWithStartAndTick(action, start, tick, finish)
                 if start ~= nil then
                     start()
                 end
-                while isDoingAction do
+                while doingAction do
                     Citizen.Wait(1)
                     if tick ~= nil then
                         tick()
@@ -208,7 +208,7 @@ end)
 
 RegisterNetEvent("mythic_progbar:client:cancel")
 AddEventHandler("mythic_progbar:client:cancel", function()
-    isDoingAction = false
+    doingAction = false
     wasCancelled = true
 
     actionCleanup()
@@ -242,7 +242,7 @@ end
 -- Disable controls while GUI open
 Citizen.CreateThread(function()
     while true do
-        if isDoingAction then
+        if doingAction then
             if not isAnim then
                 if mythic_action.animation ~= nil then
                     if mythic_action.animation.task ~= nil then
@@ -343,9 +343,14 @@ function DisableActions(ped)
     end
 end
 
+
+exports('isDoingAction', function()
+    return doingAction
+end)
+
 RegisterNUICallback('actionFinish', function(data, cb)
     -- Do something here
-    isDoingAction = false
+    doingAction = false
     actionCleanup()
     cb('ok')
 end)
