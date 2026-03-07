@@ -29,13 +29,19 @@ mythic_action = {
 
 local isDoingAction = false
 local disableMouse = false
+
+exports("isDoingAction", function()
+    return isDoingAction
+end)
+
 local wasCancelled = false
 local isAnim = false
 local isProp = false
 local prop_net = nil
 
 function Progress(action, finish)
-    mythic_action = action
+    mythic_action = action or {}
+    mythic_action.duration = tonumber(mythic_action.duration) or 1
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
         if not isDoingAction then
@@ -70,7 +76,8 @@ function Progress(action, finish)
 end
 
 function ProgressWithStartEvent(action, start, finish)
-    mythic_action = action
+    mythic_action = action or {}
+    mythic_action.duration = tonumber(mythic_action.duration) or 1
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
         if not isDoingAction then
@@ -108,7 +115,8 @@ function ProgressWithStartEvent(action, start, finish)
 end
 
 function ProgressWithTickEvent(action, tick, finish)
-    mythic_action = action
+    mythic_action = action or {}
+    mythic_action.duration = tonumber(mythic_action.duration) or 1
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
         if not isDoingAction then
@@ -146,7 +154,8 @@ function ProgressWithTickEvent(action, tick, finish)
 end
 
 function ProgressWithStartAndTick(action, start, tick, finish)
-    mythic_action = action
+    mythic_action = action or {}
+    mythic_action.duration = tonumber(mythic_action.duration) or 1
 
     if not IsEntityDead(GetPlayerPed(-1)) or mythic_action.useWhileDead then
         if not isDoingAction then
